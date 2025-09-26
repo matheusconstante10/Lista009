@@ -26,9 +26,16 @@ public class FipeController {
 
 
         String codigoModelo = modeloEncontrado.get("codigo");
-        List<Map<String, String>> anos = restClient.get().uri(BASE_URL)grfffzsscsczcc
+        List<Map<String, String>> anos = restClient.get().uri(BASE_URL + "/marcas/" + codigoMarca + "/modelos/" + codigoModelo + "/anos").retrieve().body(List.class);
+        Map<String, String> anoEncontrado = anos.stream().filter(a -> a.get("nome").startsWith(String.valueof(request.getAno()))).findFirst().orElseThrow(() -> new RuntimeException("Ano não encontrado."));
 
 
         String codigoAno = anoEncontrado.get("codigo");
+        Map<String, Object> fipeResponse = restClient.get().uri(BASE_URL + "/marcas/" + codigoMarca + "/modelos/" + codigoModelo + "/anos/" + codigoAno).retrieve().body(Map.class);
+
+        String valor = (String) fipeResponse.get("Valor");
+        String mes = (String) fipeResponse.get("MesReferencia");
+
+        return new CarroResponse(valor, mes);
     }
 }
